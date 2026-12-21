@@ -30,6 +30,7 @@ approved_tags = [
   "application-multi",
   "attack-deprecated-header",
   "attack-disclosure",
+  "attack-esi",
   "attack-fixation",
   "attack-generic",
   "attack-injection-generic",
