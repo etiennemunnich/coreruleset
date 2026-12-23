@@ -1,0 +1,750 @@
+---
+meta:
+  author: "Etienne Münnich"
+  description: "Tests to trigger or not trigger rule 921121"
+rule_id: 921121
+tests:
+  - test_id: 1
+    desc: Response header injection of Content-Encoding after a bare LF in a GET argument
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: GET
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+        uri: /get?x=foo%0AContent-Encoding%3A%20br
+        version: "HTTP/1.1"
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 2
+    desc: Response header injection of Content-Encoding after CRLF in a urlencoded POST field
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=foo%0D%0AContent-Encoding%3A%20br
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 3
+    desc: Response header injection of Content-Encoding after a bare LF in a JSON string
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x": "foo\nContent-Encoding: br"}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 4
+    desc: Response header injection of Link after a bare LF in a GET argument
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: GET
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+        uri: /get?x=foo%0ALink%3A%20%3Cdata%3Atext%2Fcss%2C%2A%7Bcolor%3Ared%7D%3E%3B%20rel%3D%22StyleSheet%22
+        version: "HTTP/1.1"
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 5
+    desc: Response header injection of Link after CRLF in a urlencoded POST field
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=foo%0D%0ALink%3A%20%3Cdata%3Atext%2Fcss%2C%2A%7Bcolor%3Ared%7D%3E%3B%20rel%3D%22StyleSheet%22
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 6
+    desc: Response header injection of Link after a bare LF in a JSON string
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x": "foo\nLink: <data:text/css,*{color:red}>; rel=\"StyleSheet\""}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 7
+    desc: Response header injection of Clear-Site-Data after a bare LF in a GET argument
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: GET
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+        uri: /get?x=foo%0AClear-Site-Data%3A%20%22cookies%22
+        version: "HTTP/1.1"
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 8
+    desc: Response header injection of Clear-Site-Data after CRLF in a urlencoded POST field
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=foo%0D%0AClear-Site-Data%3A%20%22cookies%22
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 9
+    desc: Response header injection of Clear-Site-Data after a bare LF in a JSON string
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x": "foo\nClear-Site-Data: \"cookies\""}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 10
+    desc: Response header injection of No-Vary-Search after a bare LF in a GET argument
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: GET
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+        uri: /get?x=foo%0ANo-Vary-Search%3A%20params
+        version: "HTTP/1.1"
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 11
+    desc: Response header injection of No-Vary-Search after CRLF in a urlencoded POST field
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=foo%0D%0ANo-Vary-Search%3A%20params
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 12
+    desc: Response header injection of No-Vary-Search after a bare LF in a JSON string
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x": "foo\nNo-Vary-Search: params"}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 13
+    desc: Response header injection of Reporting-Endpoints after a bare LF in a GET argument
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: GET
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+        uri: /get?x=foo%0AReporting-Endpoints%3A%20default%3D%22https%3A%2F%2Fevil.example%2Fr%22
+        version: "HTTP/1.1"
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 14
+    desc: Response header injection of Reporting-Endpoints after CRLF in a urlencoded POST field
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=foo%0D%0AReporting-Endpoints%3A%20default%3D%22https%3A%2F%2Fevil.example%2Fr%22
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 15
+    desc: Response header injection of Reporting-Endpoints after a bare LF in a JSON string
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x": "foo\nReporting-Endpoints: default=\"https://evil.example/r\""}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 16
+    desc: Response header injection of Report-To after a bare LF in a GET argument
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: GET
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+        uri: /get?x=foo%0AReport-To%3A%20%7B%22group%22%3A%22g%22%2C%22max_age%22%3A2147483647%2C%22endpoints%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fevil.example%22%7D%5D%7D
+        version: "HTTP/1.1"
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 17
+    desc: Response header injection of Report-To after CRLF in a urlencoded POST field
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=foo%0D%0AReport-To%3A%20%7B%22group%22%3A%22g%22%2C%22max_age%22%3A2147483647%2C%22endpoints%22%3A%5B%7B%22url%22%3A%22https%3A%2F%2Fevil.example%22%7D%5D%7D
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 18
+    desc: Response header injection of Report-To after a bare LF in a JSON string
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x": "foo\nReport-To: {\"group\":\"g\",\"max_age\":2147483647,\"endpoints\":[{\"url\":\"https://evil.example\"}]}"}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 19
+    desc: Response header injection of NEL after a bare LF in a GET argument
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: GET
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+        uri: /get?x=foo%0ANEL%3A%20%7B%22report_to%22%3A%22g%22%2C%22max_age%22%3A2147483647%2C%22success_fraction%22%3A1.0%7D
+        version: "HTTP/1.1"
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 20
+    desc: Response header injection of NEL after CRLF in a urlencoded POST field
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=foo%0D%0ANEL%3A%20%7B%22report_to%22%3A%22g%22%2C%22max_age%22%3A2147483647%2C%22success_fraction%22%3A1.0%7D
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 21
+    desc: Response header injection of NEL after a bare LF in a JSON string
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x": "foo\nNEL: {\"report_to\":\"g\",\"max_age\":2147483647,\"success_fraction\":1.0}"}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 22
+    desc: Response header injection of Content-Security-Policy-Report-Only after a bare LF in a GET argument
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: GET
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+        uri: /get?x=foo%0AContent-Security-Policy-Report-Only%3A%20script-src%20%27none%27%3B%20report-to%20default
+        version: "HTTP/1.1"
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 23
+    desc: Response header injection of Content-Security-Policy-Report-Only after CRLF in a urlencoded POST field
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=foo%0D%0AContent-Security-Policy-Report-Only%3A%20script-src%20%27none%27%3B%20report-to%20default
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 24
+    desc: Response header injection of Content-Security-Policy-Report-Only after a bare LF in a JSON string
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x": "foo\nContent-Security-Policy-Report-Only: script-src ''none''; report-to default"}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 25
+    desc: 'Negative: no colon after the name'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=content-encoding%20is%20br
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 26
+    desc: 'Negative: Link without <...>; rel='
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=%0ALink%3A%20see%20below
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 27
+    desc: 'Negative: NEL prose'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=%0ANEL%3A%20none%20planned
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 28
+    desc: 'Negative: plain Content-Security-Policy is not matched'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=%0AContent-Security-Policy%3A%20default-src%20%27self%27
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 29
+    desc: 'Negative: Content-Encoding with an unknown coding'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=%0AContent-Encoding%3A%20identity
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 30
+    desc: 'Negative: Report-To prose'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: x=%0AReport-To%3A%20the%20team%20lead
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 31
+    desc: 'Link header folded across lines (obs-fold) before rel, CRLF in urlencoded POST'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=foo%0D%0ALink%3A%20%3Chttps%3A%2F%2Fevil.example%2Fa.css%3E%3B%0D%0A%20rel%3Dstylesheet'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 32
+    desc: 'Clear-Site-Data wildcard after a bare LF'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=foo%0AClear-Site-Data%3A%20*'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 33
+    desc: 'Content-Encoding list with identity first, JSON string'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/json
+        uri: /post
+        version: "HTTP/1.1"
+        data: '{"x":"foo\nContent-Encoding: identity, br"}'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 34
+    desc: 'Content-Encoding list with a leading comma'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=foo%0AContent-Encoding%3A%20%2Cbr'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 35
+    desc: 'Negative: Link with a URI reference and no parameters'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=see%0ALink%3A%20%3Chttps%3A%2F%2Fexample.com%2F%3E'
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 36
+    desc: 'Negative: Clear-Site-Data mentioned in prose'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=notes%0AClear-Site-Data%3A%20we%20do%20not%20send%20it'
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 37
+    desc: 'Connection-Allowlist after a bare LF'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=foo%0AConnection-Allowlist%3A%20(%22https%3A%2F%2Fevil.example%2F*%22)'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 38
+    desc: 'Connection-Allowlist-Report-Only after CRLF'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=foo%0D%0AConnection-Allowlist-Report-Only%3A%20(response-origin)%3B%20report-to%3Dr'
+      output:
+        log:
+          expect_ids:
+          - 921121
+  - test_id: 39
+    desc: 'Negative: Connection-Allowlist named in prose'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=notes%0AConnection-Allowlist%3A%20see%20the%20Chrome%20blog'
+      output:
+        log:
+          no_expect_ids:
+          - 921121
+  - test_id: 40
+    desc: 'Content-Encoding x-compress after a bare LF'
+    stages:
+    - input:
+        dest_addr: 127.0.0.1
+        method: POST
+        port: 80
+        headers:
+          Host: localhost
+          User-Agent: OWASP CRS test agent
+          Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          Content-Type: application/x-www-form-urlencoded
+        uri: /post
+        version: "HTTP/1.1"
+        data: 'x=foo%0AContent-Encoding%3A%20x-compress'
+      output:
+        log:
+          expect_ids:
+          - 921121

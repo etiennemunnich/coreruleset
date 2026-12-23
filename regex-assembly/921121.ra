@@ -1,0 +1,25 @@
+##! Please refer to the documentation at
+##! https://coreruleset.org/docs/development/regex_assembly/.
+
+##! Stricter sibling of 921120. Detects HTTP Response Splitting by looking
+##! for CR/LF characters followed by response header names that browsers act
+##! on (e.g. content-encoding, nel, link). Each name is anchored on the shape
+##! of its value, so ordinary prose after a newline does not match.
+
+##!+ i
+
+##!> assemble
+  [\r\n][^\w\r\n]*?
+  ##!=>
+  ##!> assemble
+    content-encoding:[\s,]*(?:identity\s*,[\s,]*)*(?:br|gzip|x-gzip|deflate|zstd|compress|x-compress)\b
+    nel:\s*\{
+    report-to:\s*[\[{]
+    reporting-endpoints:\s*[\w-]+\s*=
+    no-vary-search:
+    clear-site-data:\s*["*]
+    link:\s*<[^>]*>\s*;
+    content-security-policy-report-only:
+    connection-allowlist(?:-report-only)?:\s*\(
+  ##!<
+##!<
